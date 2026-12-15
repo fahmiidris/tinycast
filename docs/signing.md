@@ -38,12 +38,6 @@ security find-identity -p codesigning | grep "Tinycast Self-Signed"
 
 Now local builds (Xcode, VS Code F5, `xcodebuild`) sign with it, and you grant Accessibility once.
 
-## iCloud Sync
-
-CloudKit and push are restricted entitlements that need an Apple Developer team and a provisioning
-profile. A self-signed build has neither, so `TINYCAST_ENTITLEMENTS` stays
-`Tinycast/Tinycast.entitlements` and the iCloud Sync pane says it needs a signed build.
-
 ## Hardened runtime
 
 **Release only**, on both targets: `ENABLE_HARDENED_RUNTIME: YES`, which notarization requires. Debug

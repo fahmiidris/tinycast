@@ -269,7 +269,6 @@ final class AppCore {
         injector: textInjector, appIndex: appIndex, hotKeys: hotKeys, favorites: favorites,
         visibility: visibility, ranking: launcherRanking, aliases: aliases,
         paletteCoordinator: paletteCoordinator, core: self)
-    @ObservationIgnored private(set) lazy var cloudSyncCoordinator = CloudSyncCoordinator(core: self)
     @ObservationIgnored private(set) lazy var mcpCoordinator = MCPCoordinator(
         settings: settings, store: mcpSettings, manager: mcp, core: self)
     /// Its own window and lifecycle, like Settings; Quick AI is the palette's half of the feature.
@@ -452,7 +451,6 @@ final class AppCore {
                     let issues = settingsBindings.launcher.applyInstalled()
                     if settingsFile != nil { reportSettingsFileIssues(issues) }
                 }
-                cloudSyncCoordinator.appIndexDidScan()
             }
             hotKeys.allowsAction = { [weak self] in self?.allowsHotKeyAction($0) ?? false }
             SystemActionRunner.onAsyncFailure = { [weak self] id, failure in
@@ -691,7 +689,6 @@ final class AppCore {
     func prepareForTermination() {
         if settings.dictationEnabled { dictationCoordinator.prepareForTermination() }
         settingsFile?.flush()
-        cloudSyncCoordinator.flush()
         clipboardTextIndexer?.stop()
         emojiIndex.stop()
         // Caps Lock first: its remap is the one teardown that outlives the process.
@@ -781,7 +778,6 @@ final class AppCore {
     }
 
     private func observeFeatureSwitches() {
-        track({ _ = $0.iCloudSyncEnabled }, reproject: { $0.cloudSyncCoordinator.applyEnabled() })
         track(
             {
                 _ = $0.windowManagementEnabled

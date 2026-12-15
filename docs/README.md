@@ -13,7 +13,7 @@ contradicts the code is a defect, so fix it in the commit that made it wrong.
 | [testing.md](testing.md)           | How to verify a change: the definition of done, the test suite, purity checks, budgets, the manual sweep | a suite moves, or a budget changes             |
 | [development.md](development.md)   | The local loop: setup, build, dev channel, editor, format/lint, generated data                          | the local toolchain changes                     |
 | [release.md](release.md)           | Building and installing this fork on your Mac; packaging a DMG                                          | the pipeline changes                            |
-| [signing.md](signing.md)           | The local self-signed identity, iCloud limits, the hardened runtime                                     | the signing setup changes                       |
+| [signing.md](signing.md)           | The local self-signed identity and the hardened runtime                                                 | the signing setup changes                       |
 | [ui.md](ui.md)                     | The design system: tokens, panel chrome, row grammar, glass, dialogs and HUDs                           | a token or a presentation rule changes          |
 
 ## Features
@@ -48,7 +48,6 @@ open with an `## Invariants` section; read it before changing anything in that a
 [uninstall](features/uninstall.md) ·
 [backup](features/backup.md) ·
 [settings file](features/settings-file.md) ·
-[iCloud sync](features/icloud-sync.md) ·
 [Raycast import](features/raycast-import.md) ·
 [Raycast extensions](features/extensions.md) ·
 [support](features/support.md)

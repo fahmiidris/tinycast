@@ -92,14 +92,12 @@ the shared primitives and system shims every feature draws on. Neither may depen
 app: the stores (`AppIndex`, `ClipboardStore`, `SnippetsStore`, `QuicklinkStore`, `CustomCommandStore`,
 `FavoritesStore`, `VisibilityStore`, `AliasStore`, `LauncherRankingStore`, `CalculatorHistoryStore`,
 `CurrencyRateStore`, `FrequentEmojiStore`, `CalendarStore`), the managers, monitors and clocks
-(`ClipboardManager`, the opt-in `ClipboardTextIndexer`, the opt-in `SettingsFileRepository`, the
-`SettingsBindingSet` it shares with iCloud Sync,
+(`ClipboardManager`, the opt-in `ClipboardTextIndexer`, the opt-in `SettingsFileRepository`, its
+`SettingsBindingSet`,
 `HotKeyManager`, `HyperKeyManager`, `RunningAppsMonitor`,
 `SnippetKeywordListener`), the shared state
 (`AppSettings`, `PaletteState`, `FileSearchSession`, `MenuSearchSession`, `UninstallSession`,
-`MeetingClock`), `NotesStore`, the twenty-two feature coordinators (`CloudSyncCoordinator` owns the
-opt-in iCloud Sync session) and the
-window controllers.
+`MeetingClock`), `NotesStore`, the feature coordinators and the window controllers.
 
 `AppDelegate.applicationDidFinishLaunching` calls `AppCore.shared.start(launchedByUser:)` and nothing
 else; the delegate only reads the launch Apple Event to tell a plain open from a login-item or URL
@@ -271,7 +269,7 @@ and nothing is copied.
   and `AppSettings.reload()` switches over every `AppSettingsKey`, so a new key fails to build until it
   is adopted.
 - **Work only the main app can do** goes as a `SettingsAction`: the palette editors, rooms, running a
-  layout, iCloud Sync, the file index, dictation models, the settings file, updates and Support. MCP
+  layout, the file index, dictation models, the settings file and Support. MCP
   edits, authentication, backup operations and extension changes use the same request and reply
   lifecycle. Losing the connection finishes all pending requests. What only the main app
   knows comes back as `MainAppStatus`, rebuilt under observation and sent when it changes. Panes reach

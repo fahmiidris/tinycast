@@ -5,12 +5,6 @@ enum SettingsAction: Codable, Sendable {
     case resetLauncherRanking
     case inspectHyperKey(diagnostics: Bool)
     case restartHyperKey
-    case setICloudSyncEnabled(Bool)
-    case setICloudSyncIncluded(SyncCategory, Bool)
-    case refreshICloudSync
-    case renameThisMac(String)
-    case removeSyncDevice(String)
-    case deleteICloudData
     case editCustomCommand(UUID?)
     case deleteCustomCommand(UUID)
     case editQuicklink(UUID?)

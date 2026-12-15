@@ -148,18 +148,6 @@ final class SettingsProcessController {
         case .restartHyperKey:
             core.hyperKey.restart()
             inspectHyperKey(diagnostics: true)
-        case .setICloudSyncEnabled(let enabled):
-            core.cloudSyncCoordinator.setEnabled(enabled)
-        case .setICloudSyncIncluded(let category, let included):
-            core.cloudSyncCoordinator.setIncluded(included, for: category)
-        case .refreshICloudSync:
-            core.cloudSyncCoordinator.refresh()
-        case .renameThisMac(let name):
-            core.cloudSyncCoordinator.renameThisMac(name)
-        case .removeSyncDevice(let id):
-            core.cloudSyncCoordinator.removeDevice(id)
-        case .deleteICloudData:
-            Task { await core.cloudSyncCoordinator.deleteCloudData() }
         case .editCustomCommand(let id):
             core.customCommandCoordinator.editCustomCommand(id.flatMap(core.customCommands.command(id:)))
         case .deleteCustomCommand(let id):
@@ -401,7 +389,6 @@ final class SettingsProcessController {
     private func makeStatus() -> MainAppStatus {
         let models = core.dictationModels
         let progress = models.downloadProgress
-        let cloud = core.cloudSyncCoordinator
         return MainAppStatus(
             hiddenCommands: core.appIndex.hiddenCommands,
             unlistedCommands: core.appIndex.unlistedCommands,
@@ -412,10 +399,6 @@ final class SettingsProcessController {
             modifierTapsNeedAccessibility: core.hotKeys.modifierTapMonitor.needsAccessibility,
             snippetsNeedAccessibility: core.snippetListener.status == .needsAccessibility,
             fileIndex: core.fileIndexer.status,
-            cloudSync: MainAppStatus.CloudSync(
-                status: cloud.status, stopReason: cloud.stopReason, counts: cloud.counts,
-                waiting: cloud.waiting, setup: cloud.setup,
-                thisMac: cloud.devices.name, otherDevices: cloud.otherDevices),
             dictationModels: MainAppStatus.DictationModels(
                 installed: models.installedModels, downloading: models.downloading,
                 received: progress?.received, total: progress?.total, removing: models.removing,

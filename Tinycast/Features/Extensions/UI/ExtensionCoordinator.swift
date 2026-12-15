@@ -142,17 +142,11 @@ final class ExtensionCoordinator {
     func confirmsUninstall(_ owner: InstalledExtension) async -> Bool {
         await core.confirm(
             title: String(localized: "Uninstall \(owner.title)?"),
-            message: core.cloudSyncCoordinator.syncs(.extensions)
-                ? String(
-                    localized: """
-                        Removes the extension and everything it stored — its preferences, its \
-                        cache and its own files — on this Mac and your other Macs.
-                        """)
-                : String(
-                    localized: """
-                        Removes the extension and everything it stored — its preferences, its cache \
-                        and its own files. Its commands leave the launcher.
-                        """),
+            message: String(
+                localized: """
+                    Removes the extension and everything it stored — its preferences, its cache \
+                    and its own files. Its commands leave the launcher.
+                    """),
             symbol: "trash", confirmTitle: String(localized: "Uninstall"))
     }
 
