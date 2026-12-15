@@ -22,7 +22,6 @@ struct AboutView: View {
                         .padding(.vertical, Theme.Spacing.lg)
                 }
                 .settingsAnchor(.aboutAbout)
-                updates
                 links
                 support
             }
@@ -65,48 +64,6 @@ struct AboutView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
-    }
-
-    private var updates: some View {
-        let updates = mainApp.status.updates
-        return Section {
-            HStack(spacing: Theme.Spacing.xl) {
-                tile("arrow.down.circle.fill", tint: Theme.Colors.progress)
-                VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-                    SettingsRowTitle(.aboutAbout, "Check for Updates")
-                        .font(.body.weight(.medium))
-                    updateStatus(updates)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: Theme.Spacing.lg)
-                Button("Check Now") { mainApp.send(.checkForUpdates) }
-                    .disabled(updates.isChecking)
-            }
-            .padding(.vertical, Theme.Spacing.xs)
-        }
-    }
-
-    private func updateStatus(_ updates: MainAppStatus.Updates) -> Text {
-        guard updates.updatesItself else {
-            return Text("This is a local build — rebuild it to move it forward.")
-        }
-        if updates.isChecking {
-            return Text("Checking for updates…")
-        }
-        if let version = updates.availableVersion {
-            return Text("Version \(version) is available")
-        }
-        guard let lastCheckedAt = updates.lastCheckedAt else {
-            return Text("Not checked yet")
-        }
-        return Text("Last checked \(.currentDate, format: Self.elapsed(since: lastCheckedAt))")
-    }
-
-    /// Minutes at the finest, so the line re-renders once a minute rather than every second.
-    private static func elapsed(since date: Date) -> SystemFormatStyle.DateReference {
-        .reference(to: date, allowedFields: [.day, .hour, .minute], maxFieldCount: 1)
     }
 
     private var links: some View {
@@ -153,7 +110,7 @@ struct AboutView: View {
     }
 
     private var footer: some View {
-        Text("© 2026 Abue Ammar · Released under AGPL-3.0")
+        Text(verbatim: "© 2026 Abue Ammar · Fork by Fahmi Idris · AGPL-3.0")
             .font(.caption2)
             .foregroundStyle(.tertiary)
     }
@@ -174,23 +131,13 @@ private struct AboutLink: Identifiable {
 
     static let all: [AboutLink] = [
         AboutLink(
-            id: "website", glyph: .symbol("globe"), title: String(localized: "Website"),
-            detail: "tinycast.dev",
-            url: URL(string: "https://tinycast.dev/")!),
-        AboutLink(
             id: "github", glyph: .brand("BrandGitHub"), title: "GitHub",
+            detail: "github.com/fahmiidris/tinycast",
+            url: URL(string: "https://github.com/fahmiidris/tinycast")!),
+        AboutLink(
+            id: "upstream", glyph: .symbol("arrow.triangle.branch"), title: "Upstream",
             detail: "github.com/abue-ammar/tinycast",
-            url: URL(string: "https://github.com/abue-ammar/tinycast")!),
-        AboutLink(
-            id: "discord", glyph: .brand("BrandDiscord"), title: "Discord",
-            detail: String(localized: "Join the Tinycast community"),
-            url: URL(string: "https://discord.gg/v2Eeb4QQy3")!),
-        AboutLink(
-            id: "x", glyph: .brand("BrandX"), title: "X", detail: "@abue_ammar",
-            url: URL(string: "https://x.com/abue_ammar")!),
-        AboutLink(
-            id: "email", glyph: .symbol("envelope"), title: String(localized: "Email"),
-            detail: "hello@tinycast.dev", url: URL(string: "mailto:hello@tinycast.dev")!)
+            url: URL(string: "https://github.com/abue-ammar/tinycast")!)
     ]
 }
 

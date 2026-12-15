@@ -50,7 +50,6 @@ final class AppCore {
     let regionNumberFormat = RegionNumberFormatMonitor()
     let calendarStore = CalendarStore()
     let meetingClock = MeetingClock()
-    let updateChecker = UpdateCheckStore()
     let supportReminders: SupportReminderStore
     let emojiIndex = EmojiIndex()
     let frequentEmoji = FrequentEmojiStore()
@@ -263,8 +262,6 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var cameraCoordinator = CameraCoordinator(core: self)
     @ObservationIgnored private(set) lazy var dictionaryCoordinator = DictionaryCoordinator(
         paletteCoordinator: paletteCoordinator)
-    @ObservationIgnored private(set) lazy var updateCoordinator = UpdateCoordinator(
-        store: updateChecker, core: self)
     @ObservationIgnored private(set) lazy var supportCoordinator = SupportCoordinator(
         store: supportReminders, core: self)
     @ObservationIgnored private(set) lazy var quickActionCoordinator = QuickActionCoordinator(
@@ -396,12 +393,9 @@ final class AppCore {
                 default: break
                 }
             }
-            updateCoordinator.applyEnabled()
             calendarCoordinator.applyEnabled()
             emojiCoordinator.applyEnabled()
             currencyRates.start()
-            updateChecker.onUpdateAvailable = { [weak self] in self?.updateCoordinator.offer($0) }
-            updateCoordinator.applyAutomaticChecking()
             supportReminders.onDue = { [weak self] in self?.supportCoordinator.presentIfDue() }
             supportReminders.start()
 
@@ -488,7 +482,6 @@ final class AppCore {
             } else if launchedByUser {
                 paletteCoordinator.showPalette(mode: .launcher)
             }
-            reportInstall(updateChecker.takeInstallReport())
         }
         openPendingURLs()
     }
@@ -551,23 +544,6 @@ final class AppCore {
             windowRoomIDs: Set(rooms.rooms.map(\.id)),
             customWindowSizeIDs: Set(customWindowSizes.sizes.map(\.id)),
             quickActionIDs: Set(customQuickActions.actions.map(\.id)))
-    }
-
-    private func reportInstall(_ report: UpdateCheckStore.InstallReport?) {
-        switch report {
-        case .installed(let version):
-            showMessage(String(localized: "Updated to Tinycast \(version.description)"))
-        case .notInstalled(let version):
-            showMessage(
-                String(
-                    localized: """
-                        Tinycast \(version.description) could not be installed. \
-                        Check for updates to try again.
-                        """),
-                tone: .danger)
-        case nil:
-            break
-        }
     }
 
     private func openPendingURLs() {
@@ -731,7 +707,6 @@ final class AppCore {
         mcpOAuth.stop()
         mcp.stop()
         installedAI.stop()
-        updateCoordinator.installStagedUpdate()
         if relaunchRequested { RelaunchRunner.relaunchAfterExit(Bundle.main.bundleURL) }
     }
 
@@ -806,9 +781,6 @@ final class AppCore {
     }
 
     private func observeFeatureSwitches() {
-        track(
-            { _ = $0.automaticallyCheckForUpdates },
-            reproject: { $0.updateCoordinator.applyAutomaticChecking() })
         track({ _ = $0.iCloudSyncEnabled }, reproject: { $0.cloudSyncCoordinator.applyEnabled() })
         track(
             {
@@ -1103,8 +1075,8 @@ final class AppCore {
 
     // MARK: - Interruption
 
-    var currentActivity: UpdateActivity {
-        UpdateActivity(
+    var currentActivity: AppActivity {
+        AppActivity(
             isExpandingSnippet: textInjector.isDelivering,
             isRunningExtension: extensions.running != nil,
             isUninstalling: uninstall.isTrashing,
@@ -1113,7 +1085,7 @@ final class AppCore {
             isPaletteVisible: paletteCoordinator.isVisible)
     }
 
-    var canInterruptUser: Bool { UpdateReadiness.evaluate(currentActivity) == nil }
+    var canInterruptUser: Bool { InterruptionReadiness.evaluate(currentActivity) == nil }
 
     // MARK: - Dialogs, routed here so `dialogs` stays the single owner
 

@@ -1,9 +1,7 @@
 # Support
 
-One window, one checkout link, and a checkbox deciding whether it may ever reopen itself. Every other
-surface (the website's hero and footer, the docs sidebar, the README badge) links to the same URL,
-so `SupportCoordinator.checkout` is the only place the app's destination is written down. The website
-hero shares the checkout page's brief offer copy from `website/src/data/support.ts`.
+One window, one checkout link, and a checkbox deciding whether it may ever reopen itself.
+`SupportCoordinator.checkout` is the only place the app's destination is written down.
 
 ## Invariants
 
@@ -12,7 +10,7 @@ hero shares the checkout page's brief offer copy from `website/src/data/support.
   bar, the launcher command and the reminder itself. Someone who has just read the pitch is not asked
   again next week, however they came to it, and one call site is what keeps that true.
 - **The reminder never takes focus from something the user started.** `presentIfDue()` returns without
-  presenting unless `AppCore.canInterruptUser`, which is `UpdateReadiness` over `AppCore.currentActivity`.
+  presenting unless `AppCore.canInterruptUser`, which is `InterruptionReadiness` over `AppCore.currentActivity`.
   A withheld ask leaves the anchor alone, so it is still owed and the pump comes back in ten minutes rather than a month.
 - **The checkbox defaults on, and off leaves one ask a year.** `AppSettings.supportRemindersEnabled`
   reads `defaults.object(forKey:) == nil || defaults.bool(forKey:)`, so absence is on and a stored

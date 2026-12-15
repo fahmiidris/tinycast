@@ -94,7 +94,6 @@ struct SettingsFileTests {
             {
               "general": {
                 "showInMenuBar": true,
-                "automaticallyCheckForUpdates": false,
                 "popToRootSeconds": 5,
                 "escapeKeyBehavior": "say \\"hi\\"\\\\ / é\\n\\t\\u0001",
                 "autoSwitchInputSource": null
@@ -355,8 +354,8 @@ struct SettingsFileTests {
     }
 
     @Test(arguments: [
-        ("com.abueammar.tinycast", "tinycast"), ("com.abueammar.tinycast.dev", "tinycast-dev"),
-        ("com.abueammar.tinycast.beta", "tinycast-beta"), ("org.example.cast", "org.example.cast")
+        ("com.fahmiidris.tinycast", "tinycast"), ("com.fahmiidris.tinycast.dev", "tinycast-dev"),
+        ("com.fahmiidris.tinycast.beta", "tinycast-beta"), ("org.example.cast", "org.example.cast")
     ])
     func bundleIDsDetermineTheSettingsPath(_ bundleID: String, _ folder: String) {
         #expect(AppPaths.settingsFile(bundleID: bundleID).path.hasSuffix("/.config/\(folder)/settings.json"))
@@ -367,7 +366,6 @@ struct SettingsFileTests {
         .autoSwitchInputSource: .null,
         .searchScopes: .array(["/Applications", "~/Applications"]),
         .showInMenuBar: true,
-        .automaticallyCheckForUpdates: false,
         .escapeKeyBehavior: "say \"hi\"\\ / é\n\t\u{01}",
         .fileSearchIgnorePatterns: .array([]),
         .popToRootTimeout: 5,

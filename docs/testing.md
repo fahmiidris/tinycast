@@ -296,9 +296,8 @@ If a change touches anything in the right column, the suite on the left is manda
 | `LauncherSettingsFileTests` | Launcher settings application: invalid records, partial edits, deferred bundles, shortcut moves and records outside search scopes; isolated preferences, injected installed entries and a `HotKeyManager` never activated                                                                                                                                                                                                                                                                                                                                                                    |
 | `BackupArchiveTests`        | all of `Backup/Model/`, plus `Backup/Service/BackupStaging.swift`: the bundle, the archive, and every `SettingsBackup` field in exactly one slice that a crafted file cannot widen                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `SettingsHistoryTests`      | Settings Back and Forward, sidebar and search identities, result ranking, section reveal requests and highlights                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| `UpdatesTests`              | `Updates/Model/`: version precedence, channel filtering, install route, readiness                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `UpdateCheckTests`          | Update pump startup and request cancellation, cache freshness and offer suppression on restart, independent manual checks and one-shot install reports                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `SupportTests`              | `Support/Model/`: when the support reminder comes due, a clock moved backwards, giving week                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `InterruptionReadinessTests` | `Support/Model/InterruptionReadiness.swift`: which activity blocks an unprompted window, by cost                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `AIProviderTests`           | `AI/Model/` and `AISettingsStore`: instruction composition, provider requests and streams, route settings, protocol framing, CLI launch encodings and queued Codex writes across cancellation, timeout and Stop against a Node stub app-server                                                                                                                                                                                                                                                                                                                                               |
 | `AIResponsesTests`          | OpenAI Responses routing, request parts, stream decoding, tool continuation, turn budgets and cancellation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `PlanUsageTests`            | Claude and Codex limits and reset credits, window pace, pinning, alerts, display text and overlapping monitor reads                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -435,7 +434,7 @@ There is no UI test suite, so this is it. Run the core sweep for any change that
 run the scoped section for whatever feature you touched. Budget about five minutes plus three per
 section.
 
-Run against the **Debug channel** (`Tinycast Dev.app`, `com.abueammar.tinycast.dev`). It has its own
+Run against the **Debug channel** (`Tinycast Dev.app`, `com.fahmiidris.tinycast.dev`). It has its own
 prefs, caches, TCC grants and login item, so this cannot disturb an installed copy.
 
 ### Core
@@ -502,9 +501,8 @@ prefs, caches, TCC grants and login item, so this cannot disturb an installed co
   move the menu highlight. Escape clears a non-empty query, then closes the menu on the next press
 - The bottom-left app menu also searches from its bottom band; every header menu (including Emoji
   categories, File Search filters and extension dropdowns) searches from its top band
-- The app menu opens at the ⌘K Actions menu's height with Check for Updates and Changelog, a
-  separator, About, Support, then Settings partially visible; Settings and, after a separator, Quit
-  scroll fully into view with the pointer or arrow keys. Filtering to fewer rows shrinks the menu
+- The app menu lists About, Support, Settings and, after a separator, Quit. Filtering to fewer rows
+  shrinks the menu
 - A long menu opens with unchanged row insets; while scrolling, rows can reach the panel edges
 - A click in the palette but outside its menu closes only the menu; a click outside the palette
   closes both, regardless of the menu query; the next summon accepts typing immediately
@@ -1048,12 +1046,6 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 
 ### Settings and backup
 
-- General → Automatically check for updates defaults on; turn it off and relaunch: it stays off,
-  no background check or update offer occurs, and Check for Updates still works. Re-enable it:
-  checks resume. Settings search for "updates" reveals the toggle; settings.json edits and a backup
-  round trip preserve the choice.
-- Settings → About shows the update row: "Last checked" with a relative time after a check, "Checking
-  for updates…" while Check Now runs, and the local-build line in a Dev build
 - Every pane renders and the sidebar switches without flicker
 - Activity Monitor shows a Tinycast Dev (Settings) row while Settings is open, and it is gone a moment
   after the window closes; the main app's own footprint stays flat after visiting every pane
@@ -1085,7 +1077,7 @@ Debug answers `tinycast-dev://`; use that scheme for every link below.
 - Untick a category on **import** and confirm it did not arrive, while the ticked ones did
 - An image clip round-trips and still renders; the archive can then be deleted without breaking it
 - A file whose `manifest.json` `format` was hand-edited is refused **with a message naming it**
-- Cancelling the save panel leaves nothing in `~/Library/Caches/com.abueammar.tinycast.dev/backup-staging/`
+- Cancelling the save panel leaves nothing in `~/Library/Caches/com.fahmiidris.tinycast.dev/backup-staging/`
 - **`snippetsEnabled` is not in the exported file**, and importing does not enable snippets
 - Nothing in the extracted tree names a Keychain item, an extension, or an AI conversation
 - Export only Quicklinks: the file holds `quicklinks.json` with their shortcuts, and importing it
@@ -1143,11 +1135,11 @@ The realistic storage failure is a store that crashes on an absent file rather t
 Wipe the Dev channel and check that path directly:
 
 ```sh
-rm -rf ~/Library/Caches/com.abueammar.tinycast.dev
-rm -rf "$HOME/Library/Application Support/com.abueammar.tinycast.dev"
+rm -rf ~/Library/Caches/com.fahmiidris.tinycast.dev
+rm -rf "$HOME/Library/Application Support/com.fahmiidris.tinycast.dev"
 rm -rf ~/.config/tinycast-dev
-defaults delete com.abueammar.tinycast.dev 2>/dev/null || true
-tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
+defaults delete com.fahmiidris.tinycast.dev 2>/dev/null || true
+tccutil reset Accessibility com.fahmiidris.tinycast.dev 2>/dev/null || true
 ```
 
 - Launches with every store directory absent: no crash, no hang; onboarding runs
@@ -1196,5 +1188,5 @@ tccutil reset Accessibility com.abueammar.tinycast.dev 2>/dev/null || true
 - **Every setting shows its intended default.** Walk the panes: this is what catches a broken
   absence-versus-`false` read
 - Quit and relaunch: everything created above persisted
-- Nothing was written outside `com.abueammar.tinycast.dev/`. Channel isolation is not negotiable: a
+- Nothing was written outside `com.fahmiidris.tinycast.dev/`. Channel isolation is not negotiable: a
   Dev build writing into the stable app's directory is a defect even though the data is disposable

@@ -162,7 +162,6 @@ struct SettingsHistoryTests {
 
     @Test(arguments: [
         ("hyper", SettingsTab.general), ("caps lock", .general), ("launch at login", .general),
-        ("automatically check for updates", .general), ("popup", .general),
         ("paste history", .clipboard), ("window manage", .windowManagement),
         ("skin tone", .emoji), ("enable emoji search", .emoji), ("mcp", .ai)
     ])
